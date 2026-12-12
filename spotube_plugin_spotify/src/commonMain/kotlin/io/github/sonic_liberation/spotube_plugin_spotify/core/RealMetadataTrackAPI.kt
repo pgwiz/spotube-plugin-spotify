@@ -27,6 +27,7 @@ import org.spotube.plugin_interfaces.plugin_apis.metadata.common.PaginationStrat
 import org.spotube.plugin_interfaces.plugin_apis.metadata.common.Thumbnail
 import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrack
 import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrackAPI
+import io.github.sonic_liberation.spotify_gql_client.gql.SpotifyGQLBaseClient
 import io.github.sonic_liberation.spotify_gql_client.gql.SpotifyGQLClient
 import io.github.sonic_liberation.spotify_gql_client.gql.UserLibraryTrackResponse
 import io.github.sonic_liberation.spotify_gql_client.gql.tracks.AlbumOfTrackUnion
@@ -37,6 +38,16 @@ import io.github.sonic_liberation.spotify_gql_client.gql.tracks.TrackUnion
 class RealMetadataTrackAPI(val spotifyGQLClient: SpotifyGQLClient) : MetadataTrackAPI {
     override suspend fun getTrack(id: String): MetadataTrack {
         val uri = "spotify:track:$id"
+        // With no session at all, GQL can only fail (empty bearer token)
+        // after its full retry budget before the embed fallback even
+        // starts. Go straight to the keyless embed in that case; with a
+        // session (even an expired one, which the 401 refresh hook can
+        // renew) GQL stays first for full metadata.
+        if (SpotifyGQLBaseClient.credentials == null) {
+            val embedTrack = runCatching { spotifyGQLClient.tracks.getTrackEmbed(id) }.getOrNull()
+            if (embedTrack != null) return embedTrack.toMetadataTrack()
+        }
+
         val response = runCatching { spotifyGQLClient.tracks.getTrack(uri) }.getOrNull()
         if (response != null) {
             return response.toMetadataTrack()

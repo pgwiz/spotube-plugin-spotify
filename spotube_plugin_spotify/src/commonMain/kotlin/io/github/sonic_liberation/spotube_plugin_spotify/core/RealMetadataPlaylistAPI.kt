@@ -35,6 +35,8 @@ import io.github.sonic_liberation.spotify_gql_client.gql.PlaylistResponseWrapper
 import io.github.sonic_liberation.spotify_gql_client.gql.SpotifyGQLClient
 import io.github.sonic_liberation.spotify_gql_client.gql.Track
 import io.github.sonic_liberation.spotify_gql_client.gql.playlist.PlaylistItem
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 
 class RealMetadataPlaylistAPI(val spotifyGQLClient: SpotifyGQLClient) : MetadataPlaylistAPI {
     override suspend fun getPlaylist(id: String): MetadataPlaylist {
@@ -199,11 +201,15 @@ class RealMetadataPlaylistAPI(val spotifyGQLClient: SpotifyGQLClient) : Metadata
         val uri = createResponse.uri
         val id = uri.removePrefix("spotify:playlist:")
 
-        spotifyGQLClient.playlist.followPlaylist(listOf(uri))
-
-        val userProfile = spotifyGQLClient.user.profileAttributes()
-            ?: throw Exception("Failed to get user profile")
-        val userId = userProfile.data.me.profile.username
+        // Following the new playlist and resolving our own user id are
+        // independent; run them concurrently instead of sequentially.
+        val userId = coroutineScope {
+            val follow = async { spotifyGQLClient.playlist.followPlaylist(listOf(uri)) }
+            val profile = async { spotifyGQLClient.user.profileAttributes() }
+            follow.await()
+            profile.await()?.data?.me?.profile?.username
+                ?: throw Exception("Failed to get user profile")
+        }
 
         spotifyGQLClient.playlist.changePermission(
             userId = userId,
@@ -223,22 +229,31 @@ class RealMetadataPlaylistAPI(val spotifyGQLClient: SpotifyGQLClient) : Metadata
         imageBase64: String?,
         trackIds: List<String>?
     ): MetadataPlaylist {
-        spotifyGQLClient.playlist.updatePlaylist(
-            id = id,
-            name = name,
-            description = description,
-        )
-
         if (isPublic != null) {
-            val userProfile = spotifyGQLClient.user.profileAttributes()
-                ?: throw Exception("Failed to get user profile")
-            val userId = userProfile.data.me.profile.username
-            val uri = "spotify:playlist:$id"
-
+            // The profile lookup does not depend on the update; overlap them.
+            val userId = coroutineScope {
+                val update = async {
+                    spotifyGQLClient.playlist.updatePlaylist(
+                        id = id,
+                        name = name,
+                        description = description,
+                    )
+                }
+                val profile = async { spotifyGQLClient.user.profileAttributes() }
+                update.await()
+                profile.await()?.data?.me?.profile?.username
+                    ?: throw Exception("Failed to get user profile")
+            }
             spotifyGQLClient.playlist.changePermission(
                 userId = userId,
-                playlistUri = uri,
+                playlistUri = "spotify:playlist:$id",
                 isPublic = isPublic,
+            )
+        } else {
+            spotifyGQLClient.playlist.updatePlaylist(
+                id = id,
+                name = name,
+                description = description,
             )
         }
 

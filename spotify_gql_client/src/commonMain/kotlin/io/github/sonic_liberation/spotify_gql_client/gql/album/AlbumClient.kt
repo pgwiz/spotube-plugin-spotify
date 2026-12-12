@@ -38,7 +38,10 @@ class AlbumClient(client: HttpClientAPI) : SpotifyGQLBaseClient(client) {
                 ),
             ),
         )
-        return post(SPOTIFY_GQL_ENDPOINT, request)
+        return post(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 600_000, staleMs = 7_200_000,
+        )
     }
 
     suspend fun saveAlbums(uris: List<String>): Unit? {

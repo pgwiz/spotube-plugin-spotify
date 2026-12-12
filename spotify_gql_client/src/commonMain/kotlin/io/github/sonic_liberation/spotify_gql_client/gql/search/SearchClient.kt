@@ -53,7 +53,10 @@ class SearchClient(client: HttpClientAPI) : SpotifyGQLBaseClient(client) {
                 ),
             ),
         )
-        return post<SearchResponse, SearchRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<SearchResponse, SearchRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 120_000, staleMs = 900_000,
+        )
     }
 
     suspend fun tracksV2(
@@ -82,7 +85,10 @@ class SearchClient(client: HttpClientAPI) : SpotifyGQLBaseClient(client) {
                 ),
             ),
         )
-        return post<SearchResponse, SearchTracksRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<SearchResponse, SearchTracksRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 120_000, staleMs = 900_000,
+        )
     }
 
     suspend fun playlists(
@@ -111,7 +117,10 @@ class SearchClient(client: HttpClientAPI) : SpotifyGQLBaseClient(client) {
                 ),
             ),
         )
-        return post<SearchResponse, SearchPlaylistsRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<SearchResponse, SearchPlaylistsRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 120_000, staleMs = 900_000,
+        )
     }
 
     suspend fun artists(
@@ -140,7 +149,10 @@ class SearchClient(client: HttpClientAPI) : SpotifyGQLBaseClient(client) {
                 ),
             ),
         )
-        return post<SearchResponse, SearchArtistsRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<SearchResponse, SearchArtistsRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 120_000, staleMs = 900_000,
+        )
     }
 
     suspend fun albums(
@@ -169,7 +181,10 @@ class SearchClient(client: HttpClientAPI) : SpotifyGQLBaseClient(client) {
                 ),
             ),
         )
-        return post<SearchResponse, SearchAlbumsRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<SearchResponse, SearchAlbumsRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 120_000, staleMs = 900_000,
+        )
     }
 
     suspend fun users(
@@ -198,6 +213,9 @@ class SearchClient(client: HttpClientAPI) : SpotifyGQLBaseClient(client) {
                 ),
             ),
         )
-        return post<SearchResponse, SearchUsersRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<SearchResponse, SearchUsersRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 120_000, staleMs = 900_000,
+        )
     }
 }

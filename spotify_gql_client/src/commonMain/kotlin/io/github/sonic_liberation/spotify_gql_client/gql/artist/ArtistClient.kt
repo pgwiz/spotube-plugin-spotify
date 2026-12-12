@@ -38,7 +38,10 @@ class ArtistClient(client: HttpClientAPI) : SpotifyGQLBaseClient(client) {
                 ),
             ),
         )
-        return post<ArtistResponse, GetArtistRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<ArtistResponse, GetArtistRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 900_000, staleMs = 7_200_000,
+        )
     }
 
     suspend fun follow(uris: List<String>): MutationResponse? {
@@ -77,7 +80,10 @@ class ArtistClient(client: HttpClientAPI) : SpotifyGQLBaseClient(client) {
                 ),
             ),
         )
-        return post<ArtistResponse, DiscographyOverviewRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<ArtistResponse, DiscographyOverviewRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 900_000, staleMs = 7_200_000,
+        )
     }
 
     suspend fun discographyAll(
@@ -95,7 +101,10 @@ class ArtistClient(client: HttpClientAPI) : SpotifyGQLBaseClient(client) {
                 ),
             ),
         )
-        return post<ArtistResponse, DiscographyAllRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<ArtistResponse, DiscographyAllRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 900_000, staleMs = 7_200_000,
+        )
     }
 
     suspend fun appearsOnPlaylists(uri: String): ArtistResponse? {
@@ -108,7 +117,10 @@ class ArtistClient(client: HttpClientAPI) : SpotifyGQLBaseClient(client) {
                 ),
             ),
         )
-        return post<ArtistResponse, AppearsOnPlaylistsRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<ArtistResponse, AppearsOnPlaylistsRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 900_000, staleMs = 7_200_000,
+        )
     }
 
     suspend fun discoveredOnPlaylists(uri: String): ArtistResponse? {
@@ -121,7 +133,10 @@ class ArtistClient(client: HttpClientAPI) : SpotifyGQLBaseClient(client) {
                 ),
             ),
         )
-        return post<ArtistResponse, DiscoveredOnPlaylistsRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<ArtistResponse, DiscoveredOnPlaylistsRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 900_000, staleMs = 7_200_000,
+        )
     }
 
     suspend fun featuredPlaylists(uri: String): ArtistResponse? {
@@ -134,7 +149,10 @@ class ArtistClient(client: HttpClientAPI) : SpotifyGQLBaseClient(client) {
                 ),
             ),
         )
-        return post<ArtistResponse, FeaturedPlaylistsRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<ArtistResponse, FeaturedPlaylistsRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 900_000, staleMs = 7_200_000,
+        )
     }
 
     suspend fun relatedArtists(uri: String): ArtistResponse? {
@@ -147,6 +165,9 @@ class ArtistClient(client: HttpClientAPI) : SpotifyGQLBaseClient(client) {
                 ),
             ),
         )
-        return post<ArtistResponse, RelatedArtistsRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<ArtistResponse, RelatedArtistsRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 900_000, staleMs = 7_200_000,
+        )
     }
 }

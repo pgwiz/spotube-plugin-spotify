@@ -1,9 +1,9 @@
 # Branch State & Worktree Topology
 
-- **Active Branch**: `main`
+- **Active Branch**: `muse/plugin-fast-track-session` (PR only, do not merge without device verification)
 - **HEAD Commit**: `c18c85f` — fix(core): escape dollar sign variables in multiline Kotlin string template
 - **Tracking Status**: Ahead 0 commits, behind 0 commits relative to origin/main
-- **Last Updated**: 2026-10-27 11:19:17 UTC
+- **Last Updated**: 2026-12-12
 
 ## Divergence Analysis
 
@@ -23,4 +23,4 @@
 
 - [ ] Working tree cleanly committed or stashed before branch switch
 - [ ] Rebase / sync with upstream verified
-- [ ] Code passes test and lint gates
+- [ ] Code passes test and lint gates — NOT run (no Java on VM); static verification only

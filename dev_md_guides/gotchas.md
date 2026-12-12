@@ -39,4 +39,9 @@ _Maintained by the dev-md-compactor Conversational Reflection Protocol._
 - **Exact Fix**: Updated `compileSdk` to `release(37)`.
 - **Mechanics ("Why the fix worked")**: Satisfies the AAR metadata constraint declared by `plugin_interfaces-android:0.1.0` and allows Gradle AAR checks to pass cleanly.
 
-
+### GOTCHA-006: Unbounded waits on the playback/startup path
+- **Severity**: Major Blocker
+- **Trigger / Symptom**: Track get/play hangs; app shows login for seconds on startup despite a remembered session.
+- **Root Cause**: No timeout on host HTTP calls, inline `Retry-After` waits up to 60s, sequential nuance→server-time→token chain gating `loggedInFlow`, and no caching so every screen/track re-fetched.
+- **Exact Fix**: Per-attempt timeouts, fail-fast on long `Retry-After`, TTL/SWR cache + in-flight dedupe, optimistic restore with background single-flight refresh (branch `muse/plugin-fast-track-session`).
+- **Mechanics**: Worst-case track resolution is now bounded (~2×6s GQL + embed) and usually a cache hit; startup renders logged-in/home from persisted cache while refresh runs behind it.

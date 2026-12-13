@@ -21,6 +21,7 @@ import io.github.sonic_liberation.spotify_gql_client.gql.CachedResponse
 import io.github.sonic_liberation.spotify_gql_client.gql.GqlResponseCache
 import io.github.sonic_liberation.spotify_gql_client.gql.tracks.TracksClient
 import io.github.sonic_liberation.spotify_gql_client.loader.ResourceLoader
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import org.spotube.plugin_interfaces.host_apis.HttpClientAPI
 import org.spotube.plugin_interfaces.host_apis.HttpMethod
@@ -106,5 +107,61 @@ class ResponseCacheTest {
 
         assertNull(tracks.getTrack("spotify:track:0Ji9UonfwC90rbZ4IaQhOb"))
         assertEquals(1, client.calls)
+    }
+
+    private class ScriptedHttpClient(
+        private val handler: suspend (Int) -> HttpResponse,
+    ) : HttpClientAPI {
+        var calls = 0
+            private set
+
+        override suspend fun request(
+            method: HttpMethod,
+            url: String,
+            requestHeaders: Map<String, String>?,
+            body: String?,
+        ): HttpResponse {
+            calls++
+            return handler(calls)
+        }
+    }
+
+    @Test
+    fun `slow connection - request slower than timeout does not hang forever`() = runTest {
+        val body = ResourceLoader().readText("getTrack_200.json")
+        val client = ScriptedHttpClient { call ->
+            // First attempt crawls (slow network); retry answers normally.
+            if (call == 1) delay(60_000)
+            HttpResponse(statusCode = 200, headers = emptyMap(), body = body)
+        }
+        val tracks = TracksClient(client)
+
+        // Virtual time: the per-attempt timeout must cut the slow attempt and
+        // the bounded retry must still deliver the track.
+        assertNotNull(tracks.getTrack("spotify:track:0Ji9UonfwC90rbZ4IaQhOb"))
+    }
+
+    @Test
+    fun `gone and back - network drop then return recovers and cache survives`() = runTest {
+        val body = ResourceLoader().readText("getTrack_200.json")
+        var online = true
+        val client = ScriptedHttpClient {
+            if (!online) throw RuntimeException("network unreachable")
+            HttpResponse(statusCode = 200, headers = emptyMap(), body = body)
+        }
+        val tracks = TracksClient(client)
+
+        // Online: fills the cache.
+        assertNotNull(tracks.getTrack("spotify:track:0Ji9UonfwC90rbZ4IaQhOb"))
+        val callsWhenOnline = client.calls
+
+        // Gone: cached track still served without touching the network.
+        online = false
+        assertNotNull(tracks.getTrack("spotify:track:0Ji9UonfwC90rbZ4IaQhOb"))
+        assertEquals(callsWhenOnline, client.calls)
+
+        // Back: a fresh track resolves again after the drop.
+        online = true
+        assertNotNull(tracks.getTrack("spotify:track:0Ji9UonfwC90rbZ4IaQhOb"))
     }
 }

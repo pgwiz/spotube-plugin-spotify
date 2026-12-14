@@ -1,6 +1,17 @@
 # Session Operational Changelog
 _Append-only. Newest first. Never edit past entries._
 
+## [2026-12-14] — Zipline QuickJS crash fixed, verified, merged
+- Bisect: main compiles Zipline OK; PR code failed on both Zipline 1.27 and 1.28 with `QuickJsException: unconsistent stack size: 2 4`. Per-file/per-function QuickJS compile isolated `refreshSession` in RealCoreAPI: Kotlin/JS generator with labelled break (return@withLock) + inner try/catch around yield inside withLock try/finally crashes QuickJS compiler.
+- Fix: extract `refreshSessionLocked()`; `refreshSession` is now only `refreshMutex.withLock { refreshSessionLocked(force) }`. Do not re-inline (comment in code).
+- Verified: compileDevelopment+ProductionExecutableKotlinJsZipline BUILD SUCCESSFUL; packageDevelopment+ProductionPlugin BUILD SUCCESSFUL; :spotify_gql_client:jvmTest 49/53 (4 BrowseClient IntegrationTests fail TLS live-network, identical on main — pre-existing). jsTest could not run: Gradle Node download TLS cert failure via proxy. Device/APK test remains Andrés's.
+
+## [2026-12-12] — Branch `muse/plugin-fast-track-session`
+- **Event**: Fast track get/play, playback-hang and remembered-login fixes (PR only, not merged; static verification only — no Java on the VM, Gradle/tests NOT run).
+- **Root causes**: no request timeout anywhere; 429 `Retry-After` honoured inline up to 60s on the track path; zero response caching/in-flight dedupe; embed fallback was a bare no-timeout request after GQL exhausted retries; session restore blocked `loggedInFlow` on the sequential nuance→server-time→token chain (×2 on failure) when the stored token was expired; no 401-triggered refresh; token URL + `sp_dc` cookie were printed to console.
+- **Fixes**: per-attempt timeouts + bounded backoff retry (idempotent reads only, long Retry-After fails fast), TTL raw-body cache with in-flight dedupe and stale-while-revalidate (home/library/profile also persisted in plugin storage, size-capped, cleared on logout/account-switch/mutation), single-flight token refresh with cached nuance (6h) + server-clock offset (1h) fetched in parallel, optimistic session restore (logged-in immediately from stored credentials, refresh in background), 401→refresh→retry-once hook, secret logging removed, playlist create/update independent calls parallelised.
+- **New files**: `gql/GqlResponseCache.kt`, `commonTest/.../ResponseCacheTest.kt`.
+
 ## [2026-10-27 21:30:00 UTC] — Branch `main`
 - **Event**: Keyless Spotify Embed Fallback & Resilience
 - **Operational Scope**: Implemented keyless Spotify embed fallback parsing `https://open.spotify.com/embed/track/{id}` (`<script id="__NEXT_DATA__">`) to extract metadata and audio preview MP3s (`p.scdn.co`) when GQL `getTrack` returns null or fails with 401/429.

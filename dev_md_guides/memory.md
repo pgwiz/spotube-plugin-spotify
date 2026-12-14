@@ -15,3 +15,5 @@ _Durable knowledge — decisions, gotchas, conventions. Not a log._
 
 ## Dead ends
 
+- **Response cache policy (2026-12-12)**: Read-only GQL queries opt into caching via `cacheTtlMs`/`staleMs` on `post`/`get`; mutations never pass a TTL and invalidate volatile tags (home, libraryV3, fetchPlaylist, isCurated, areEntitiesInLibrary, profileAttributes, …) plus the persisted copies on success. Cache keys are FNV hashes of method+URL+body (bodies can contain session-derived variables, never use/persist them raw) prefixed in memory by the host HttpClientAPI identity so test mocks don't share entries. Home/library/profile additionally persist (≤384k chars) in plugin storage for cold-start stale-while-revalidate; cleared on logout/account switch.
+- **Session restore (2026-12-12)**: Stored credentials are trusted immediately (`loggedInFlow=true` before any network); refresh is background + single-flight, and a 401 triggers one refresh-and-retry via `SpotifyGQLBaseClient.onUnauthorized`. Never log token URLs, TOTP codes or cookie values.

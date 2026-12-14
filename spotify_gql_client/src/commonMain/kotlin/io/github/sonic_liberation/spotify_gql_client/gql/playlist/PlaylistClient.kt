@@ -49,7 +49,10 @@ class PlaylistClient(client: HttpClientAPI): SpotifyGQLBaseClient(client) {
             ),
         )
 
-        return post<PlaylistV2Response, FetchPlaylistRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<PlaylistV2Response, FetchPlaylistRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 120_000, staleMs = 1_800_000,
+        )
     }
 
     suspend fun followPlaylist(uris: List<String>): RootlistMutationResponse? {

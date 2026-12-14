@@ -34,6 +34,9 @@ class UserClient(client: HttpClientAPI): SpotifyGQLBaseClient(client) {
             ),
         )
 
-        return post<ProfileResponse, ProfileRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<ProfileResponse, ProfileRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 900_000, staleMs = 86_400_000, persistCache = true,
+        )
     }
 }

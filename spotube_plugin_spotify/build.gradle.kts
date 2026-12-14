@@ -54,15 +54,16 @@ spotubePlugin {
 }
 
 buildkonfig {
+    // local.properties holds developer Spotify credentials and is gitignored; CI and
+    // fresh clones don't have it. Default to empty so the plugin still compiles/tests
+    // (runtime login supplies real credentials through plugin storage).
     val localProperties = Properties().apply {
-        load(project.file("local.properties").inputStream())
+        val file = project.file("local.properties")
+        if (file.exists()) load(file.inputStream())
     }
-    val accessToken: String = localProperties["accessToken"] as String?
-        ?: throw Exception("accessToken not found in local.properties")
-    val spDcCookie: String = localProperties["spDcCookie"] as String?
-        ?: throw Exception("spDcCookie not found in local.properties")
-    val spTCookie: String = localProperties["spTCookie"] as String?
-        ?: throw Exception("spTCookie not found in local.properties")
+    val accessToken: String = localProperties["accessToken"] as String? ?: ""
+    val spDcCookie: String = localProperties["spDcCookie"] as String? ?: ""
+    val spTCookie: String = localProperties["spTCookie"] as String? ?: ""
 
     packageName = "io.github.sonic_liberation.spotube_plugin_spotify"  // Your package
     defaultConfigs {

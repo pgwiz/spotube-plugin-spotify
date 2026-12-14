@@ -43,7 +43,10 @@ class BrowseClient(client: HttpClientAPI, private val systemInfo: SystemInformat
                 ),
             ),
         )
-        return post<BrowseResponse, HomeRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<BrowseResponse, HomeRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 300_000, staleMs = 86_400_000, persistCache = true,
+        )
     }
 
     suspend fun section(
@@ -68,7 +71,10 @@ class BrowseClient(client: HttpClientAPI, private val systemInfo: SystemInformat
                 ),
             ),
         )
-        return post<BrowseSectionResponse, SectionRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<BrowseSectionResponse, SectionRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 300_000, staleMs = 3_600_000,
+        )
     }
 
     suspend fun releases(
@@ -92,7 +98,10 @@ class BrowseClient(client: HttpClientAPI, private val systemInfo: SystemInformat
             ),
         )
 
-        return post<BrowseReleaseResponse, ReleasesRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<BrowseReleaseResponse, ReleasesRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 900_000, staleMs = 7_200_000,
+        )
     }
 
     suspend fun browseAll(
@@ -113,7 +122,10 @@ class BrowseClient(client: HttpClientAPI, private val systemInfo: SystemInformat
                 ),
             ),
         )
-        return post<BrowseAllResponse, BrowseAllRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<BrowseAllResponse, BrowseAllRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 900_000, staleMs = 7_200_000,
+        )
     }
 
     suspend fun browsePage(
@@ -136,6 +148,9 @@ class BrowseClient(client: HttpClientAPI, private val systemInfo: SystemInformat
                 ),
             ),
         )
-        return post<BrowsePageResponse, BrowsePageRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<BrowsePageResponse, BrowsePageRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 900_000, staleMs = 7_200_000,
+        )
     }
 }

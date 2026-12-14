@@ -52,7 +52,10 @@ class LibraryClient(client: HttpClientAPI) : SpotifyGQLBaseClient(client) {
                 ),
             ),
         )
-        val res = post<LibraryResponse, LibraryV3Request>(SPOTIFY_GQL_ENDPOINT, request)
+        val res = post<LibraryResponse, LibraryV3Request>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 60_000, staleMs = 86_400_000, persistCache = true,
+        )
         return res
     }
 
@@ -85,7 +88,10 @@ class LibraryClient(client: HttpClientAPI) : SpotifyGQLBaseClient(client) {
                 ),
             ),
         )
-        return post<LibraryResponse, LibraryV3Request>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<LibraryResponse, LibraryV3Request>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 60_000, staleMs = 86_400_000, persistCache = true,
+        )
     }
 
     suspend fun playlists(
@@ -117,7 +123,10 @@ class LibraryClient(client: HttpClientAPI) : SpotifyGQLBaseClient(client) {
                 ),
             ),
         )
-        return post<LibraryResponse, LibraryV3Request>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<LibraryResponse, LibraryV3Request>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 60_000, staleMs = 86_400_000, persistCache = true,
+        )
     }
 
     suspend fun savedTracks(
@@ -133,7 +142,10 @@ class LibraryClient(client: HttpClientAPI) : SpotifyGQLBaseClient(client) {
                 ),
             ),
         )
-        return post<LibrarySavedTracksResponse, SavedTracksRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<LibrarySavedTracksResponse, SavedTracksRequest>(
+            SPOTIFY_GQL_ENDPOINT, request,
+            cacheTtlMs = 60_000, staleMs = 3_600_000,
+        )
     }
 
     suspend fun areEntitiesInLibrary(uris: List<String>): LibraryAreEntitiesInLibraryResponse? {
@@ -148,7 +160,8 @@ class LibraryClient(client: HttpClientAPI) : SpotifyGQLBaseClient(client) {
         )
         return post<LibraryAreEntitiesInLibraryResponse, AreEntitiesInLibraryRequest>(
             SPOTIFY_GQL_ENDPOINT,
-            request
+            request,
+            cacheTtlMs = 30_000,
         )
     }
 }

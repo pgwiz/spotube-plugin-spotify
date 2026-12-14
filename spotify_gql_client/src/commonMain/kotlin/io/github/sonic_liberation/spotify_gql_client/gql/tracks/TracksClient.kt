@@ -83,13 +83,15 @@ class TracksClient(client: HttpClientAPI): SpotifyGQLBaseClient(client) {
             ),
         )
 
-        return post<TrackCurationResponse, IsCuratedRequest>(SPOTIFY_GQL_ENDPOINT, request)
+        return post<TrackCurationResponse, IsCuratedRequest>(
+            SPOTIFY_GQL_ENDPOINT, request, cacheTtlMs = 30_000,
+        )
     }
 
     suspend fun radioPlaylist(id: String): TrackRadioPlaylistResponse? {
         val url = restUrl("/inspiredby-mix/v2/seed_to_playlist/spotify:track:$id?response-format=json")
 
-        return get<TrackRadioPlaylistResponse>(url)
+        return get<TrackRadioPlaylistResponse>(url, cacheTtlMs = 600_000, staleMs = 3_600_000)
     }
 
     suspend fun getTrack(uri: String): GetTrackResponse? {
@@ -104,8 +106,16 @@ class TracksClient(client: HttpClientAPI): SpotifyGQLBaseClient(client) {
             ),
         )
 
+        // Fast path for get/play: track metadata is effectively immutable,
+        // so cache it, and cap the attempt budget (6s, one retry) so a slow
+        // or rate-limited GQL response falls through to the embed preview
+        // quickly instead of hanging playback.
         return runCatching {
-            post<GetTrackResponse, GetTrackRequest>(SPOTIFY_GQL_ENDPOINT, request)
+            post<GetTrackResponse, GetTrackRequest>(
+                SPOTIFY_GQL_ENDPOINT, request,
+                cacheTtlMs = 1_800_000, staleMs = 21_600_000,
+                timeoutMs = 6_000, maxRetries = 1,
+            )
         }.getOrNull()
     }
 
@@ -116,12 +126,21 @@ class TracksClient(client: HttpClientAPI): SpotifyGQLBaseClient(client) {
             "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
             "Accept" to "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
         )
+        // Same timeout/retry/dedupe path as GQL, but without auth headers
+        // (the embed page is keyless) and with a short cache TTL: the
+        // preview stream URL inside can expire, so it must not be served
+        // stale for long. Previously this was a bare request with no
+        // timeout, so the fallback could hang playback just like GQL.
         val response = runCatching {
-            client.request(
+            executeRequest(
                 method = org.spotube.plugin_interfaces.host_apis.HttpMethod.Get,
                 url = url,
                 requestHeaders = headers,
-                body = null
+                body = null,
+                cacheTtlMs = 600_000,
+                timeoutMs = 6_000,
+                maxRetries = 1,
+                includeAuthHeaders = false,
             )
         }.getOrNull() ?: return null
 

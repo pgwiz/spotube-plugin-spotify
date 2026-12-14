@@ -9,6 +9,7 @@ _Last updated: 2026-10-27_
 - [x] **Spotube Verified Plugin Badge**: Added `pgwiz` and `sonic-liberation` to `VERIFIED_PLUGIN_OWNERS` in Spotube's `PluginScreen.kt`.
 
 ## In Progress
+- [ ] **Fast track/session (PR, unmerged, untested on device)**: TTL+SWR response cache, timeouts/bounded retry, optimistic remembered-login restore, 401 refresh. Needs Gradle test + on-device login/playback verification before merge.
 
 ## Planned
 - [ ] Auto-discovery topic tags optimization for GitHub Search API in Spotube.

@@ -1,6 +1,11 @@
 # Session Operational Changelog
 _Append-only. Newest first. Never edit past entries._
 
+## [2026-12-14] — Zipline QuickJS crash fixed, verified, merged
+- Bisect: main compiles Zipline OK; PR code failed on both Zipline 1.27 and 1.28 with `QuickJsException: unconsistent stack size: 2 4`. Per-file/per-function QuickJS compile isolated `refreshSession` in RealCoreAPI: Kotlin/JS generator with labelled break (return@withLock) + inner try/catch around yield inside withLock try/finally crashes QuickJS compiler.
+- Fix: extract `refreshSessionLocked()`; `refreshSession` is now only `refreshMutex.withLock { refreshSessionLocked(force) }`. Do not re-inline (comment in code).
+- Verified: compileDevelopment+ProductionExecutableKotlinJsZipline BUILD SUCCESSFUL; packageDevelopment+ProductionPlugin BUILD SUCCESSFUL; :spotify_gql_client:jvmTest 49/53 (4 BrowseClient IntegrationTests fail TLS live-network, identical on main — pre-existing). jsTest could not run: Gradle Node download TLS cert failure via proxy. Device/APK test remains Andrés's.
+
 ## [2026-12-12] — Branch `muse/plugin-fast-track-session`
 - **Event**: Fast track get/play, playback-hang and remembered-login fixes (PR only, not merged; static verification only — no Java on the VM, Gradle/tests NOT run).
 - **Root causes**: no request timeout anywhere; 429 `Retry-After` honoured inline up to 60s on the track path; zero response caching/in-flight dedupe; embed fallback was a bare no-timeout request after GQL exhausted retries; session restore blocked `loggedInFlow` on the sequential nuance→server-time→token chain (×2 on failure) when the stored token was expired; no 401-triggered refresh; token URL + `sp_dc` cookie were printed to console.

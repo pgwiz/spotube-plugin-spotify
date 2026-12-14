@@ -228,13 +228,23 @@ class RealCoreAPI(
      * Single-flight token refresh. Returns true when a usable token is in
      * place afterwards (including "another caller already refreshed it").
      */
-    private suspend fun refreshSession(force: Boolean = false): Boolean = refreshMutex.withLock {
-        val credentials = SpotifyGQLBaseClient.credentials ?: return@withLock false
+    private suspend fun refreshSession(force: Boolean = false): Boolean =
+        refreshMutex.withLock { refreshSessionLocked(force) }
+
+    // Kept as a separate function on purpose: inlining this body into the
+    // withLock lambda made Kotlin/JS emit a generator containing a labelled
+    // break (the return@withLock early returns) plus an inner try/catch
+    // around a yield, all inside withLock's try/finally. QuickJS (Zipline's
+    // compiler, both 1.27 and 1.28) crashes on that shape with
+    // "unconsistent stack size: 2 4", failing
+    // compileDevelopmentExecutableKotlinJsZipline. Do not re-inline.
+    private suspend fun refreshSessionLocked(force: Boolean): Boolean {
+        val credentials = SpotifyGQLBaseClient.credentials ?: return false
         val now = Clock.System.now().toEpochMilliseconds()
         if (!force && credentials.expiration - now > REFRESH_MARGIN_MILLIS) {
-            return@withLock true
+            return true
         }
-        try {
+        return try {
             storeSession(credentialsFromCookie(credentials.cookies))
             true
         } catch (e: Throwable) {

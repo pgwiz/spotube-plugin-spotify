@@ -45,3 +45,8 @@ _Maintained by the dev-md-compactor Conversational Reflection Protocol._
 - **Root Cause**: No timeout on host HTTP calls, inline `Retry-After` waits up to 60s, sequential nuance→server-time→token chain gating `loggedInFlow`, and no caching so every screen/track re-fetched.
 - **Exact Fix**: Per-attempt timeouts, fail-fast on long `Retry-After`, TTL/SWR cache + in-flight dedupe, optimistic restore with background single-flight refresh (branch `muse/plugin-fast-track-session`).
 - **Mechanics**: Worst-case track resolution is now bounded (~2×6s GQL + embed) and usually a cache hit; startup renders logged-in/home from persisted cache while refresh runs behind it.
+### GOTCHA: QuickJS compiler crash on labelled break + try/catch yield inside try/finally generator
+- **Symptom**: `compileDevelopmentExecutableKotlinJsZipline` fails `QuickJsException: unconsistent stack size: 2 4`, no filename.
+- **Cause**: suspend fn inlined into `Mutex.withLock {}` with `return@withLock` early returns and inner try/catch around a suspend call.
+- **Fix**: extract body to its own suspend function; withLock lambda only calls it. See RealCoreAPI.refreshSessionLocked.
+
